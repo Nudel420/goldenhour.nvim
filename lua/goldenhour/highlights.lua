@@ -4,7 +4,7 @@ local palette = require("goldenhour.palette")
 
 M.setup = function()
 	return {
-		-- ── Base vim groups ──────────────────────────────────────────
+		-- Base vim groups --
 		Normal = { fg = palette.fg, bg = palette.bg },
 		NormalFloat = { fg = palette.fg, bg = palette.dark_bg },
 		Comment = { fg = palette.muted, italic = true },
@@ -78,7 +78,7 @@ M.setup = function()
 		ErrorMsg = { fg = palette.bright_red },
 		ModeMsg = { fg = palette.fg },
 
-		-- ── Treesitter ───────────────────────────────────────────────
+		-- Treesitter --
 		["@variable"] = { link = "Identifier" },
 		["@variable.builtin"] = { fg = palette.blue },
 		["@variable.parameter"] = { fg = palette.fg },
@@ -139,7 +139,7 @@ M.setup = function()
 		["@module"] = { fg = palette.fg },
 		["@label"] = { link = "Label" },
 
-		-- ── LSP semantic tokens ──────────────────────────────────────
+		-- LSP semantic tokens --
 		-- empty {} means "don't override, let treesitter handle it"
 		["@lsp.type.variable"] = {},
 		["@lsp.type.property"] = {},
@@ -169,7 +169,7 @@ M.setup = function()
 		["@lsp.mod.static"] = { fg = palette.blue },
 		["@lsp.mod.importDeclaration"] = { fg = palette.fg },
 
-		-- ── LSP diagnostic ───────────────────────────────────────────
+		-- LSP diagnostic --
 		DiagnosticError = { fg = palette.bright_red },
 		DiagnosticWarn = { fg = palette.yellow },
 		DiagnosticInfo = { fg = palette.blue },
