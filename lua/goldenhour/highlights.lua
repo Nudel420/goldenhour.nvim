@@ -106,7 +106,7 @@ M.setup = function()
 		["@type.definition"] = { link = "Typedef" },
 		["@attribute"] = { fg = palette.purple },
 		["@attribute.builtin"] = { fg = palette.orange },
-		["@property"] = { fg = palette.dark_fg },
+		["@property"] = { fg = palette.fg },
 		["@function"] = { link = "Function" },
 		["@function.builtin"] = { link = "Function" },
 		["@function.call"] = { link = "Function" },
