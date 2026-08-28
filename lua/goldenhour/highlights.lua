@@ -2,8 +2,15 @@
 local M = {}
 local palette = require("goldenhour.palette")
 
+-- Each entry maps to lua/goldenhour/plugins/<name>.lua, which returns a plain
+-- table of highlight groups. Add a file, add its name here.
+M.plugins = {
+	"neo-tree",
+	"gitsigns",
+}
+
 M.setup = function()
-	return {
+	local highlights = {
 		-- Base vim groups --
 		Normal = { fg = palette.fg, bg = palette.bg },
 		NormalFloat = { fg = palette.fg, bg = palette.dark_bg },
@@ -21,19 +28,19 @@ M.setup = function()
 		Conditional = { fg = palette.blue },
 		Repeat = { fg = palette.blue },
 		Label = { fg = palette.blue },
-		Operator = { fg = palette.fg_dark },
+		Operator = { fg = palette.dark_fg },
 		Exception = { fg = palette.yellow },
 		PreProc = { fg = palette.cyan },
-		Include = { fg = palette.cyan },
+		Include = { fg = palette.blue },
 		Define = { fg = palette.cyan },
 		Macro = { fg = palette.cyan },
 		Type = { fg = palette.fg },
 		StorageClass = { fg = palette.blue },
 		Structure = { fg = palette.cyan },
 		Typedef = { fg = palette.cyan },
-		Special = { fg = palette.fg_dark },
+		Special = { fg = palette.dark_fg },
 		SpecialChar = { fg = palette.orange },
-		Delimiter = { fg = palette.fg_dark },
+		Delimiter = { fg = palette.dark_fg },
 		SpecialComment = { fg = palette.muted },
 		Underlined = { underline = true },
 		Error = { fg = palette.bright_red },
@@ -46,8 +53,8 @@ M.setup = function()
 		SignColumn = { fg = palette.muted },
 		Visual = { bg = palette.selection },
 		VisualNOS = { bg = palette.selection },
-		Search = { fg = palette.black, bg = palette.yellow },
-		IncSearch = { fg = palette.black, bg = palette.bright_yellow },
+		Search = { fg = palette.black, bg = palette.red },
+		IncSearch = { fg = palette.black, bg = palette.green },
 		MatchParen = { fg = palette.orange, bold = true },
 		Pmenu = { fg = palette.fg, bg = palette.dark_bg },
 		PmenuSel = { fg = palette.fg, bg = palette.lighter_bg },
@@ -82,7 +89,7 @@ M.setup = function()
 		["@variable"] = { link = "Identifier" },
 		["@variable.builtin"] = { fg = palette.blue },
 		["@variable.parameter"] = { fg = palette.fg },
-		["@variable.member"] = { fg = palette.fg_dark },
+		["@variable.member"] = { fg = palette.fg },
 		["@constant"] = { link = "Constant" },
 		["@constant.builtin"] = { link = "Constant" },
 		["@constant.macro"] = { link = "Constant" },
@@ -99,14 +106,14 @@ M.setup = function()
 		["@type.definition"] = { link = "Typedef" },
 		["@attribute"] = { fg = palette.purple },
 		["@attribute.builtin"] = { fg = palette.orange },
-		["@property"] = { fg = palette.fg_dark },
+		["@property"] = { fg = palette.dark_fg },
 		["@function"] = { link = "Function" },
 		["@function.builtin"] = { link = "Function" },
 		["@function.call"] = { link = "Function" },
 		["@function.macro"] = { link = "Macro" },
 		["@function.method"] = { link = "Function" },
 		["@function.method.call"] = { link = "Function" },
-		["@constructor"] = { fg = palette.cyan },
+		["@constructor"] = { fg = palette.yellow },
 		["@keyword"] = { link = "Keyword" },
 		["@keyword.function"] = { link = "Keyword" },
 		["@keyword.operator"] = { link = "Keyword" },
@@ -119,8 +126,8 @@ M.setup = function()
 		["@keyword.directive"] = { link = "PreProc" },
 		["@operator"] = { link = "Operator" },
 		["@punctuation.bracket"] = { fg = palette.fg },
-		["@punctuation.delimiter"] = { fg = palette.fg_dark },
-		["@punctuation.special"] = { fg = palette.fg_dark },
+		["@punctuation.delimiter"] = { fg = palette.dark_fg },
+		["@punctuation.special"] = { fg = palette.dark_fg },
 		["@comment"] = { link = "Comment" },
 		["@comment.todo"] = { fg = palette.black, bg = palette.orange },
 		["@comment.note"] = { fg = palette.black, bg = palette.cyan },
@@ -132,9 +139,9 @@ M.setup = function()
 		["@markup.link.label"] = { fg = palette.cyan },
 		["@markup.italic"] = { italic = true },
 		["@markup.strong"] = { bold = true },
-		["@markup.list"] = { fg = palette.fg_dark },
+		["@markup.list"] = { fg = palette.dark_fg },
 		["@tag"] = { fg = palette.blue },
-		["@tag.attribute"] = { fg = palette.fg_dark },
+		["@tag.attribute"] = { fg = palette.dark_fg },
 		["@tag.delimiter"] = { fg = palette.muted },
 		["@module"] = { fg = palette.fg },
 		["@label"] = { link = "Label" },
@@ -145,7 +152,11 @@ M.setup = function()
 		["@lsp.type.property"] = {},
 		["@lsp.type.parameter"] = {},
 		["@lsp.type.enumMember"] = { link = "Constant" },
-		["@lsp.type.function"] = { link = "Function" },
+		-- Left empty on purpose: tsserver reports a decorator's identifier
+		-- (`@Injectable`) as a `function` token at priority 125, which would beat
+		-- treesitter's `@attribute` at 100 and paint decorators like function
+		-- calls. Deferring to treesitter keeps calls yellow AND decorators purple.
+		["@lsp.type.function"] = {},
 		["@lsp.type.method"] = { link = "Function" },
 		["@lsp.type.class"] = { link = "Type" },
 		["@lsp.type.interface"] = { link = "Type" },
@@ -157,17 +168,25 @@ M.setup = function()
 		["@lsp.type.keyword"] = { link = "Keyword" },
 		["@lsp.type.modifier"] = { link = "Keyword" },
 		["@lsp.type.macro"] = { link = "Macro" },
-		["@lsp.type.decorator"] = { fg = palette.orange },
-		["@lsp.type.annotation"] = { fg = palette.purple },
+		["@lsp.type.decorator"] = { link = "@attribute" },
+		["@lsp.type.annotation"] = { link = "@attribute" },
 		["@lsp.type.comment"] = {},
 		["@lsp.type.string"] = { link = "String" },
 		["@lsp.type.number"] = { link = "Number" },
 		["@lsp.type.operator"] = {},
 		["@lsp.type.punctuation"] = {},
+		-- Modifiers say how a symbol is *used* (readonly, imported), not what it
+		-- *is*, and they outrank every type-based group. Giving them a colour
+		-- repaints unrelated tokens: `readonly` (priority 126) is what turned an
+		-- imported decorator like `@Post` white over treesitter's `@attribute`
+		-- (100). Keep them to non-colour attributes and let treesitter decide hue.
 		["@lsp.mod.deprecated"] = { strikethrough = true },
-		["@lsp.mod.readonly"] = { fg = palette.fg },
+		["@lsp.mod.readonly"] = {},
 		["@lsp.mod.static"] = { fg = palette.blue },
-		["@lsp.mod.importDeclaration"] = { fg = palette.fg },
+		["@lsp.mod.importDeclaration"] = {},
+		-- tsserver combines the two for imported callables at priority 127.
+		["@lsp.typemod.function.readonly"] = {},
+		["@lsp.typemod.variable.readonly"] = {},
 
 		-- LSP diagnostic --
 		DiagnosticError = { fg = palette.bright_red },
@@ -183,6 +202,15 @@ M.setup = function()
 		LspReferenceWrite = { bg = palette.lighter_bg, bold = true },
 		LspInlayHint = { fg = palette.darker_fg },
 	}
+
+	-- Merge plugin groups on top of the base ones.
+	for _, name in ipairs(M.plugins) do
+		for group, setting in pairs(require("goldenhour.plugins." .. name)) do
+			highlights[group] = setting
+		end
+	end
+
+	return highlights
 end
 
 return M
