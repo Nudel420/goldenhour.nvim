@@ -30,7 +30,7 @@ return {
 
 	git = {
 		add = "#82cd8a",
-		change = "#cc8866",
+		change = "#7a9e8e",
 		delete = "#b55f4a",
 	},
 
